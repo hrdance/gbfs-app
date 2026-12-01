@@ -1,0 +1,3 @@
+# Keep CloudFront function code byte-identical to what's deployed, so
+# Terraform doesn't see a change after a Windows checkout.
+infra/terraform/functions/*.js text eol=lf
