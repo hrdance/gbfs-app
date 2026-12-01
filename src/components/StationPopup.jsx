@@ -3,7 +3,20 @@ import electric from '../assets/electric.svg';
 import phone from '../assets/phone.svg';
 import '../App.css';
 
+// The hire link comes from the operator's GBFS feed. Only use it if it's an
+// https:// URL, so a bad feed can't put a javascript: link in the popup
+// (React 18 doesn't block those when rendering to a string).
+function safeHttpsUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 const StationPopup = ({ station }) => {
+  const hireUrl = safeHttpsUrl(station.rental_uris?.android);
   return (
     <div>
       <ul className="list-group" style={{ borderRadius: '12px' }}>
@@ -39,9 +52,9 @@ const StationPopup = ({ station }) => {
             <b>{station.bbe}</b>
           </span>
         </li>
-        <li className="list-group-item custom-list-group-item align-items-center" style={{ border: 'none' }}>
+        {hireUrl && <li className="list-group-item custom-list-group-item align-items-center" style={{ border: 'none' }}>
           <a
-            href={station.rental_uris.android}
+            href={hireUrl}
             className="d-flex justify-content-center align-items-center text-decoration-none"
             target="_blank"
             rel="noopener noreferrer"
@@ -51,7 +64,7 @@ const StationPopup = ({ station }) => {
               <b className="px-2" style={{ color: 'black' }}>Hire</b>
               </div>
           </a>
-        </li>
+        </li>}
       </ul>
     </div>
   );
